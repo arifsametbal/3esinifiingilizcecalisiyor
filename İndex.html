@@ -1,0 +1,782 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>3. Sınıf İngilizce Fun Hub</title>
+    <style>
+        :root {
+            --primary: #FF9F1C;   /* Portakal */
+            --secondary: #2EC4B6; /* Turkuaz */
+            --accent: #E71D36;    /* Kırmızı */
+            --dark: #011627;      /* Lacivert */
+            --light: #FDFFFC;     /* Beyaz */
+            --bg: #E0F7FA;        /* Arka plan */
+            --correct: #4CAF50;
+            --wrong: #F44336;
+        }
+
+        body {
+            font-family: 'Comic Sans MS', 'Verdana', sans-serif;
+            background-color: var(--bg);
+            margin: 0;
+            padding: 10px;
+            text-align: center;
+            user-select: none;
+            color: var(--dark);
+        }
+
+        .container {
+            max-width: 600px;
+            margin: 0 auto;
+            background: var(--light);
+            border-radius: 20px;
+            padding: 15px;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.1);
+            border-bottom: 6px solid var(--secondary);
+            min-height: 80vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        h1 {
+            color: var(--accent);
+            margin: 10px 0;
+            font-size: 1.8rem;
+            text-shadow: 2px 2px 0px #ffd1d1;
+        }
+
+        h3 { margin: 10px 0; color: var(--dark); }
+
+        /* Menü Stilleri */
+        .menu-box {
+            background: #fff8e1;
+            padding: 15px;
+            border-radius: 15px;
+            margin-bottom: 15px;
+            border: 2px dashed var(--primary);
+        }
+
+        select {
+            padding: 12px;
+            font-size: 16px;
+            border-radius: 10px;
+            border: 2px solid var(--primary);
+            width: 100%;
+            background: white;
+            cursor: pointer;
+            font-family: inherit;
+        }
+
+        .game-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+        }
+
+        .btn {
+            border: none;
+            padding: 15px;
+            font-size: 16px;
+            border-radius: 15px;
+            cursor: pointer;
+            font-weight: bold;
+            color: white;
+            transition: transform 0.1s;
+            font-family: inherit;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 4px 0 rgba(0,0,0,0.2);
+        }
+
+        .btn:active { transform: translateY(3px); box-shadow: none !important; }
+
+        .btn-card { background-color: var(--primary); }
+        .btn-quiz { background-color: var(--secondary); }
+        .btn-memory { background-color: #9C27B0; } /* Mor */
+        .btn-scramble { background-color: #FF5722; } /* Turuncu-Kırmızı */
+        
+        .btn-back { 
+            background-color: #E0E0E0; 
+            color: #333; 
+            box-shadow: 0 3px 0 #BDBDBD; 
+            font-size: 14px; 
+            padding: 8px 15px; 
+            border-radius: 20px;
+            margin-right: auto;
+        }
+
+        .icon-lg { font-size: 24px; margin-bottom: 5px; }
+
+        /* Oyun Alanı Genel */
+        #game-area { display: none; flex-grow: 1; }
+        
+        .game-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #eee;
+        }
+        
+        .score-badge {
+            background: var(--dark);
+            color: white;
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 14px;
+            font-weight: bold;
+        }
+
+        /* --- FLASHCARD --- */
+        .card-scene {
+            width: 100%;
+            max-width: 300px;
+            height: 220px;
+            perspective: 1000px;
+            margin: 20px auto;
+            cursor: pointer;
+        }
+        .card-inner {
+            width: 100%;
+            height: 100%;
+            position: relative;
+            transition: transform 0.6s;
+            transform-style: preserve-3d;
+            border-radius: 20px;
+            box-shadow: 0 6px 12px rgba(0,0,0,0.15);
+        }
+        .is-flipped .card-inner { transform: rotateY(180deg); }
+        .card-face {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            backface-visibility: hidden;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            border-radius: 20px;
+            font-size: 24px;
+            font-weight: bold;
+        }
+        .card-front { background: var(--primary); color: white; }
+        .card-back { background: var(--accent); color: white; transform: rotateY(180deg); }
+        .emoji-lg { font-size: 80px; display: block; }
+        
+        /* --- QUIZ --- */
+        .question-box {
+            background: #fff3e0;
+            padding: 15px;
+            border-radius: 15px;
+            margin-bottom: 15px;
+            font-size: 20px;
+            font-weight: bold;
+            border: 2px solid var(--primary);
+        }
+        .options-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+        .option-btn {
+            background: white; border: 2px solid #ddd; padding: 12px; border-radius: 12px;
+            font-size: 16px; cursor: pointer; font-weight: bold; color: #444; font-family: inherit;
+        }
+        .correct { background: var(--correct) !important; color: white !important; border-color: #2E7D32 !important; }
+        .wrong { background: var(--wrong) !important; color: white !important; border-color: #C62828 !important; }
+
+        /* --- MEMORY GAME --- */
+        .memory-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 8px;
+            margin-top: 10px;
+        }
+        .mem-card {
+            aspect-ratio: 1;
+            background: var(--secondary);
+            border-radius: 10px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 14px;
+            font-weight: bold;
+            color: transparent;
+            position: relative;
+            transition: all 0.3s; /* Rotate kaldırıldı, scale eklendi */
+            box-shadow: 0 3px 0 rgba(0,0,0,0.1);
+        }
+        .mem-card.flipped {
+            background: white;
+            color: var(--dark);
+            border: 2px solid var(--secondary);
+            /* transform: rotateY(180deg);  <-- BU KALDIRILDI */
+            transform: scale(1.05); /* Vurgu için büyütme eklendi */
+        }
+        .mem-card.matched {
+            background: var(--correct);
+            color: white;
+            border-color: var(--correct);
+            visibility: visible;
+            animation: pop 0.3s ease;
+            transform: scale(1);
+        }
+        @keyframes pop { 50% { transform: scale(1.1); } }
+
+        /* --- SCRAMBLE GAME --- */
+        .scramble-box { margin-top: 20px; }
+        .target-emoji { font-size: 60px; margin-bottom: 10px; }
+        .target-hint { font-size: 18px; color: #666; margin-bottom: 20px; }
+        .answer-area {
+            min-height: 50px;
+            border-bottom: 3px solid var(--dark);
+            margin-bottom: 20px;
+            display: flex;
+            justify-content: center;
+            gap: 5px;
+            padding: 5px;
+        }
+        .letter-tile {
+            width: 40px; height: 40px;
+            background: var(--primary);
+            color: white;
+            font-size: 20px;
+            font-weight: bold;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 8px;
+            cursor: pointer;
+            box-shadow: 0 3px 0 #cc7a00;
+        }
+        .letter-tile.used { opacity: 0.3; cursor: default; transform: scale(0.9); box-shadow: none; }
+        .letter-pool { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
+
+        /* Ortak Kontroller */
+        .feedback-area { height: 40px; margin: 10px 0; font-weight: bold; font-size: 18px; display: flex; justify-content: center; align-items: center; }
+        .btn-next { background: var(--secondary); color: white; width: 100%; padding: 12px; border-radius: 10px; display: none; margin-top: 10px; }
+
+        .footer {
+            margin-top: auto;
+            padding-top: 20px;
+            color: #888;
+            font-weight: bold;
+            font-size: 14px;
+        }
+
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>Fun English</h1>
+    
+    <!-- MENÜ EKRANI -->
+    <div id="menu-screen">
+        <div class="menu-box">
+            <h3>1. Adım: Ünite Seç</h3>
+            <select id="unit-select"></select>
+        </div>
+
+        <div class="menu-box">
+            <h3>2. Adım: Oyun Seç</h3>
+            <div class="game-grid">
+                <button class="btn btn-card" onclick="startGame('flashcards')">
+                    <span class="icon-lg">🃏</span>Kartlar
+                </button>
+                <button class="btn btn-quiz" onclick="startGame('quiz')">
+                    <span class="icon-lg">❓</span>Test
+                </button>
+                <button class="btn btn-memory" onclick="startGame('memory')">
+                    <span class="icon-lg">🧠</span>Hafıza
+                </button>
+                <button class="btn btn-scramble" onclick="startGame('scramble')">
+                    <span class="icon-lg">🔤</span>Kelime Bul
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- OYUN ALANI -->
+    <div id="game-area">
+        <div class="game-header">
+            <button class="btn btn-back" onclick="goHome()">⬅ Menü</button>
+            <div id="game-title" style="font-weight:bold; color:var(--secondary)">Unit Title</div>
+            <div class="score-badge" id="score-display">Puan: 0</div>
+        </div>
+
+        <!-- 1. Flashcard Modu -->
+        <div id="mode-flashcards" style="display:none">
+            <div class="card-scene" onclick="flipCard()">
+                <div class="card-inner" id="card-inner">
+                    <div class="card-face card-front">
+                        <span class="emoji-lg" id="fc-emoji">🐶</span>
+                        <span id="fc-word">Dog</span>
+                        <span style="font-size:12px; margin-top:10px; opacity:0.8">(Çevir)</span>
+                    </div>
+                    <div class="card-face card-back">
+                        <span class="emoji-lg" id="fc-emoji-back">🐶</span>
+                        <span id="fc-trans">Köpek</span>
+                    </div>
+                </div>
+            </div>
+            <div style="margin-top:20px; display:flex; justify-content:center; gap:15px; align-items:center;">
+                <button class="btn btn-back" style="float:none; width:auto;" onclick="prevCard()">❮ Geri</button>
+                <span id="fc-counter" style="font-weight:bold">1/10</span>
+                <button class="btn btn-back" style="float:none; width:auto;" onclick="nextCard()">İleri ❯</button>
+            </div>
+        </div>
+
+        <!-- 2. Quiz Modu -->
+        <div id="mode-quiz" style="display:none; max-width:500px; margin:0 auto;">
+            <div class="question-box">
+                <div id="q-emoji" style="font-size:40px; margin-bottom:5px;"></div>
+                <div id="q-text">Soru buraya gelecek</div>
+            </div>
+            <div class="options-grid" id="q-options"></div>
+        </div>
+
+        <!-- 3. Memory Modu -->
+        <div id="mode-memory" style="display:none">
+            <div style="margin-bottom:10px; font-size:14px; color:#666;">Kartları eşleştirin!</div>
+            <div class="memory-grid" id="memory-grid"></div>
+        </div>
+
+        <!-- 4. Scramble Modu -->
+        <div id="mode-scramble" style="display:none" class="scramble-box">
+            <div class="target-emoji" id="sc-emoji">🍎</div>
+            <div class="target-hint" id="sc-hint">Elma</div>
+            
+            <!-- Cevap Alanı (Boşluklar) -->
+            <div class="answer-area" id="sc-answer"></div>
+            
+            <!-- Harf Havuzu -->
+            <div class="letter-pool" id="sc-pool"></div>
+        </div>
+
+        <!-- Ortak Geri Bildirim ve İleri Butonu -->
+        <div class="feedback-area" id="global-feedback"></div>
+        <button class="btn btn-next" id="global-next-btn" onclick="nextStep()">Devam Et ➡</button>
+
+    </div>
+
+    <!-- İMZA ALANI -->
+    <div class="footer">Samet Öğretmen</div>
+</div>
+
+<script>
+    // --- VERİTABANI ---
+    const curriculum = {
+        u1: { title: "Unit 1: Greeting", words: [
+            { en: "Hello", tr: "Merhaba", emo: "👋" }, { en: "Good morning", tr: "Günaydın", emo: "☀️" },
+            { en: "Good night", tr: "İyi geceler", emo: "🌙" }, { en: "Name", tr: "İsim", emo: "🏷️" },
+            { en: "Fine", tr: "İyi", emo: "👍" }, { en: "Goodbye", tr: "Hoşçakal", emo: "🚶" },
+            { en: "Spell", tr: "Hecelemek", emo: "🔤" }, { en: "Friend", tr: "Arkadaş", emo: "👫" }
+        ]},
+        u2: { title: "Unit 2: My Family", words: [
+            { en: "Mother", tr: "Anne", emo: "👩" }, { en: "Father", tr: "Baba", emo: "👨" },
+            { en: "Sister", tr: "Kız kardeş", emo: "👧" }, { en: "Brother", tr: "Erkek kardeş", emo: "👦" },
+            { en: "Grandmother", tr: "Büyükanne", emo: "👵" }, { en: "Grandfather", tr: "Büyükbaba", emo: "👴" },
+            { en: "Uncle", tr: "Amca", emo: "🧔" }, { en: "Aunt", tr: "Hala", emo: "👱‍♀️" }
+        ]},
+        u3: { title: "Unit 3: People I Love", words: [
+            { en: "Big", tr: "Büyük", emo: "🐘" }, { en: "Small", tr: "Küçük", emo: "🐜" },
+            { en: "Tall", tr: "Uzun", emo: "🦒" }, { en: "Short", tr: "Kısa", emo: "🐧" },
+            { en: "Strong", tr: "Güçlü", emo: "💪" }, { en: "Weak", tr: "Güçsüz", emo: "🥀" },
+            { en: "Fast", tr: "Hızlı", emo: "🐆" }, { en: "Slow", tr: "Yavaş", emo: "🐢" }
+        ]},
+        u4: { title: "Unit 4: Feelings", words: [
+            { en: "Happy", tr: "Mutlu", emo: "😊" }, { en: "Sad", tr: "Üzgün", emo: "😢" },
+            { en: "Angry", tr: "Kızgın", emo: "😡" }, { en: "Tired", tr: "Yorgun", emo: "😫" },
+            { en: "Surprised", tr: "Şaşkın", emo: "😲" }, { en: "Hungry", tr: "Aç", emo: "😋" },
+            { en: "Thirsty", tr: "Susamış", emo: "🥤" }, { en: "Scared", tr: "Korkmuş", emo: "😱" }
+        ]},
+        u5: { title: "Unit 5: Toys & Games", words: [
+            { en: "Toy", tr: "Oyuncak", emo: "🧸" }, { en: "Ball", tr: "Top", emo: "⚽" },
+            { en: "Doll", tr: "Bebek", emo: "🎎" }, { en: "Kite", tr: "Uçurtma", emo: "🪁" },
+            { en: "Bike", tr: "Bisiklet", emo: "🚲" }, { en: "Train", tr: "Tren", emo: "🚂" },
+            { en: "Car", tr: "Araba", emo: "🚗" }, { en: "Teddy Bear", tr: "Ayı", emo: "🐻" }
+        ]},
+        u6: { title: "Unit 6: My House", words: [
+            { en: "House", tr: "Ev", emo: "🏠" }, { en: "Living room", tr: "Oturma odası", emo: "🛋️" },
+            { en: "Kitchen", tr: "Mutfak", emo: "🍳" }, { en: "Bedroom", tr: "Yatak odası", emo: "🛏️" },
+            { en: "Bathroom", tr: "Banyo", emo: "🛁" }, { en: "Garden", tr: "Bahçe", emo: "🌳" },
+            { en: "Sofa", tr: "Kanepe", emo: "🛋️" }, { en: "Table", tr: "Masa", emo: "🍽️" }
+        ]},
+        u7: { title: "Unit 7: In My City", words: [
+            { en: "City", tr: "Şehir", emo: "🏙️" }, { en: "School", tr: "Okul", emo: "🏫" },
+            { en: "Park", tr: "Park", emo: "🌳" }, { en: "Hospital", tr: "Hastane", emo: "🏥" },
+            { en: "Museum", tr: "Müze", emo: "🏛️" }, { en: "Zoo", tr: "Hayvanat Bahçesi", emo: "🦁" },
+            { en: "Market", tr: "Market", emo: "🛒" }, { en: "Library", tr: "Kütüphane", emo: "📚" }
+        ]},
+        u8: { title: "Unit 8: Transportation", words: [
+            { en: "Bus", tr: "Otobüs", emo: "🚌" }, { en: "Train", tr: "Tren", emo: "🚆" },
+            { en: "Plane", tr: "Uçak", emo: "✈️" }, { en: "Ship", tr: "Gemi", emo: "🚢" },
+            { en: "Boat", tr: "Tekne", emo: "🛶" }, { en: "Helicopter", tr: "Helikopter", emo: "🚁" },
+            { en: "Car", tr: "Araba", emo: "🚗" }, { en: "Taxi", tr: "Taksi", emo: "🚕" }
+        ]},
+        u9: { title: "Unit 9: Weather", words: [
+            { en: "Sunny", tr: "Güneşli", emo: "☀️" }, { en: "Rainy", tr: "Yağmurlu", emo: "🌧️" },
+            { en: "Cloudy", tr: "Bulutlu", emo: "☁️" }, { en: "Snowy", tr: "Karlı", emo: "☃️" },
+            { en: "Windy", tr: "Rüzgarlı", emo: "🍃" }, { en: "Hot", tr: "Sıcak", emo: "🥵" },
+            { en: "Cold", tr: "Soğuk", emo: "🥶" }, { en: "Wet", tr: "Islak", emo: "💧" }
+        ]},
+        u10: { title: "Unit 10: Nature", words: [
+            { en: "Nature", tr: "Doğa", emo: "🏞️" }, { en: "Tree", tr: "Ağaç", emo: "🌳" },
+            { en: "Flower", tr: "Çiçek", emo: "🌻" }, { en: "River", tr: "Nehir", emo: "🌊" },
+            { en: "Mountain", tr: "Dağ", emo: "⛰️" }, { en: "Forest", tr: "Orman", emo: "🌲" },
+            { en: "Bee", tr: "Arı", emo: "🐝" }, { en: "Frog", tr: "Kurbağa", emo: "🐸" }
+        ]}
+    };
+
+    // --- STATE ---
+    let currentUnit = null;
+    let activeMode = ''; 
+    let score = 0;
+    
+    // Quiz State
+    let quizQueue = [];
+    let qIndex = 0;
+
+    // Memory State
+    let memCards = [];
+    let flippedCards = [];
+    let matchedCount = 0;
+    let isLocked = false;
+
+    // Scramble State
+    let scWord = null;
+    let scUserAnswer = []; // DOM based check used, but can keep for tracking
+
+    // --- INIT ---
+    window.onload = () => {
+        const select = document.getElementById("unit-select");
+        for (let key in curriculum) {
+            let opt = document.createElement("option");
+            opt.value = key;
+            opt.innerText = curriculum[key].title;
+            select.appendChild(opt);
+        }
+    };
+
+    // --- NAVIGATION ---
+    function startGame(mode) {
+        const uKey = document.getElementById("unit-select").value;
+        currentUnit = curriculum[uKey];
+        activeMode = mode;
+        score = 0;
+        updateScore(0);
+
+        // Hide Menu, Show Game Area
+        document.getElementById("menu-screen").style.display = "none";
+        document.getElementById("game-area").style.display = "block";
+        document.getElementById("game-title").innerText = currentUnit.title;
+
+        // Hide All Modes
+        ['flashcards', 'quiz', 'memory', 'scramble'].forEach(m => {
+            document.getElementById(`mode-${m}`).style.display = "none";
+        });
+
+        // Reset Feedback
+        setFeedback("");
+        document.getElementById("global-next-btn").style.display = "none";
+
+        // Init Specific Mode
+        if (mode === 'flashcards') initFlashcards();
+        else if (mode === 'quiz') initQuiz();
+        else if (mode === 'memory') initMemory();
+        else if (mode === 'scramble') initScramble();
+    }
+
+    function goHome() {
+        document.getElementById("game-area").style.display = "none";
+        document.getElementById("menu-screen").style.display = "block";
+    }
+
+    function updateScore(val) {
+        score = val;
+        document.getElementById("score-display").innerText = "Puan: " + score;
+    }
+    
+    function setFeedback(msg, color='black') {
+        const el = document.getElementById("global-feedback");
+        el.innerHTML = msg;
+        el.style.color = color;
+    }
+
+    // --- 1. FLASHCARDS LOGIC ---
+    let fcIndex = 0;
+    function initFlashcards() {
+        document.getElementById("mode-flashcards").style.display = "block";
+        fcIndex = 0;
+        renderFlashcard();
+    }
+    function renderFlashcard() {
+        const w = currentUnit.words[fcIndex];
+        document.getElementById("fc-emoji").innerText = w.emo;
+        document.getElementById("fc-word").innerText = w.en;
+        document.getElementById("fc-emoji-back").innerText = w.emo;
+        document.getElementById("fc-trans").innerText = w.tr;
+        document.getElementById("fc-counter").innerText = `${fcIndex+1} / ${currentUnit.words.length}`;
+        document.querySelector(".card-scene").classList.remove("is-flipped");
+    }
+    function flipCard() { document.querySelector(".card-scene").classList.toggle("is-flipped"); }
+    function nextCard() { if(fcIndex < currentUnit.words.length-1) { fcIndex++; renderFlashcard(); } }
+    function prevCard() { if(fcIndex > 0) { fcIndex--; renderFlashcard(); } }
+
+    // --- 2. QUIZ LOGIC (MIXED QUESTIONS) ---
+    function initQuiz() {
+        document.getElementById("mode-quiz").style.display = "block";
+        // Create mixed questions (EN->TR and TR->EN)
+        quizQueue = [];
+        currentUnit.words.forEach(w => {
+            quizQueue.push({ type: 'en-tr', word: w });
+            quizQueue.push({ type: 'tr-en', word: w });
+        });
+        // Shuffle
+        quizQueue.sort(() => Math.random() - 0.5);
+        // Take 10 questions max to not be too long
+        quizQueue = quizQueue.slice(0, 10);
+        qIndex = 0;
+        renderQuizQuestion();
+    }
+
+    function renderQuizQuestion() {
+        if (qIndex >= quizQueue.length) {
+            setFeedback("Test Bitti! Harika İş! 🎉", "var(--correct)");
+            document.getElementById("mode-quiz").style.display = "none";
+            document.getElementById("global-next-btn").style.display = "none";
+            return;
+        }
+
+        const q = quizQueue[qIndex];
+        const w = q.word;
+        
+        let qText = "";
+        let correctAns = "";
+        let distractors = [];
+
+        if (q.type === 'en-tr') {
+            qText = `"${w.en}" kelimesinin anlamı nedir?`;
+            correctAns = w.tr;
+            // Get random Turkish words
+            distractors = currentUnit.words.filter(x => x.en !== w.en).map(x => x.tr);
+        } else {
+            qText = `"${w.tr}" kelimesinin İngilizcesi nedir?`;
+            correctAns = w.en;
+            // Get random English words
+            distractors = currentUnit.words.filter(x => x.en !== w.en).map(x => x.en);
+        }
+
+        document.getElementById("q-text").innerText = qText;
+        document.getElementById("q-emoji").innerText = w.emo;
+        
+        // Options setup
+        let opts = [correctAns];
+        distractors.sort(() => Math.random() - 0.5);
+        opts = opts.concat(distractors.slice(0, 3));
+        opts.sort(() => Math.random() - 0.5);
+
+        const grid = document.getElementById("q-options");
+        grid.innerHTML = "";
+        opts.forEach(opt => {
+            let btn = document.createElement("button");
+            btn.className = "option-btn";
+            btn.innerText = opt;
+            btn.onclick = () => checkQuiz(btn, opt, correctAns);
+            grid.appendChild(btn);
+        });
+
+        setFeedback("");
+        document.getElementById("global-next-btn").style.display = "none";
+    }
+
+    function checkQuiz(btn, selected, correct) {
+        if (document.getElementById("global-next-btn").style.display === "block") return;
+        
+        const allBtns = document.querySelectorAll(".option-btn");
+        if (selected === correct) {
+            btn.classList.add("correct");
+            updateScore(score + 10);
+            setFeedback("Doğru! 👏", "green");
+        } else {
+            btn.classList.add("wrong");
+            setFeedback("Yanlış 😔", "red");
+            allBtns.forEach(b => { if(b.innerText === correct) b.classList.add("correct"); });
+        }
+        document.getElementById("global-next-btn").style.display = "block";
+    }
+
+    // --- 3. MEMORY GAME LOGIC ---
+    function initMemory() {
+        document.getElementById("mode-memory").style.display = "block";
+        
+        // Select 6 words (12 cards) for grid fit
+        let selection = [...currentUnit.words].sort(() => Math.random() - 0.5).slice(0, 6); // 6 pairs
+        
+        memCards = [];
+        selection.forEach((w, i) => {
+            memCards.push({ id: i, text: w.en, type: 'en', pairId: i });
+            memCards.push({ id: i, text: w.tr, type: 'tr', pairId: i });
+        });
+        memCards.sort(() => Math.random() - 0.5);
+
+        const grid = document.getElementById("memory-grid");
+        grid.innerHTML = "";
+        flippedCards = [];
+        matchedCount = 0;
+        isLocked = false;
+
+        memCards.forEach((card, index) => {
+            let el = document.createElement("div");
+            el.className = "mem-card";
+            el.dataset.index = index;
+            el.innerText = card.text;
+            el.onclick = () => clickMemCard(el, card);
+            grid.appendChild(el);
+        });
+    }
+
+    function clickMemCard(el, card) {
+        if (isLocked) return;
+        if (el.classList.contains("flipped") || el.classList.contains("matched")) return;
+
+        el.classList.add("flipped");
+        flippedCards.push({ el, card });
+
+        if (flippedCards.length === 2) {
+            isLocked = true;
+            checkMatch();
+        }
+    }
+
+    function checkMatch() {
+        const c1 = flippedCards[0];
+        const c2 = flippedCards[1];
+
+        if (c1.card.pairId === c2.card.pairId) {
+            // Match
+            setTimeout(() => {
+                c1.el.classList.add("matched");
+                c2.el.classList.add("matched");
+                flippedCards = [];
+                isLocked = false;
+                updateScore(score + 20);
+                matchedCount++;
+                if (matchedCount === memCards.length / 2) {
+                    setFeedback("Tebrikler! Hepsi Eşleşti! 🎉", "green");
+                }
+            }, 500);
+        } else {
+            // No Match
+            setTimeout(() => {
+                c1.el.classList.remove("flipped");
+                c2.el.classList.remove("flipped");
+                flippedCards = [];
+                isLocked = false;
+            }, 1000);
+        }
+    }
+
+    // --- 4. SCRAMBLE GAME LOGIC ---
+    function initScramble() {
+        document.getElementById("mode-scramble").style.display = "block";
+        quizQueue = [...currentUnit.words].sort(() => Math.random() - 0.5); // Reuse queue logic for word order
+        qIndex = 0;
+        renderScramble();
+    }
+
+    function renderScramble() {
+        if (qIndex >= quizQueue.length) {
+            setFeedback("Oyun Bitti! 🔤", "green");
+            document.getElementById("mode-scramble").style.display = "none";
+            document.getElementById("global-next-btn").style.display = "none";
+            return;
+        }
+
+        const w = quizQueue[qIndex];
+        scWord = w.en.toUpperCase().replace(/ /g, ''); // remove spaces for simplicity
+        
+        document.getElementById("sc-emoji").innerText = w.emo;
+        document.getElementById("sc-hint").innerText = w.tr; // Show Turkish meaning
+        document.getElementById("sc-answer").innerHTML = "";
+        
+        // Shuffle letters
+        let letters = scWord.split('').map((l, i) => ({ char: l, id: i }));
+        letters.sort(() => Math.random() - 0.5);
+
+        const pool = document.getElementById("sc-pool");
+        pool.innerHTML = "";
+        
+        letters.forEach(item => {
+            let tile = document.createElement("div");
+            tile.className = "letter-tile";
+            tile.innerText = item.char;
+            // Use dataset to store ID for recovery logic
+            tile.dataset.uid = item.id;
+            tile.onclick = () => clickLetter(tile, item.char);
+            pool.appendChild(tile);
+        });
+
+        setFeedback("");
+        document.getElementById("global-next-btn").style.display = "none";
+    }
+
+    function clickLetter(poolTile, char) {
+        if (poolTile.classList.contains("used")) return;
+        
+        // Add to answer area
+        let ansTile = document.createElement("div");
+        ansTile.className = "letter-tile";
+        ansTile.innerText = char;
+        
+        // UNDO LOGIC: Click answer tile to remove it
+        ansTile.onclick = () => {
+            // Remove from answer
+            ansTile.remove();
+            // Re-enable in pool
+            poolTile.classList.remove("used");
+            
+            // Clear any error feedback
+            setFeedback("");
+            document.getElementById("global-next-btn").style.display = "none";
+        };
+        
+        document.getElementById("sc-answer").appendChild(ansTile);
+
+        // Mark pool tile as used
+        poolTile.classList.add("used");
+
+        // Check Win Condition
+        const currentAnsNodes = document.querySelectorAll("#sc-answer .letter-tile");
+        
+        if (currentAnsNodes.length === scWord.length) {
+            let currentStr = Array.from(currentAnsNodes).map(n => n.innerText).join('');
+            
+            if (currentStr === scWord) {
+                setFeedback("Harika! Doğru Yazdın! ✨", "green");
+                updateScore(score + 15);
+                document.getElementById("global-next-btn").style.display = "block";
+            } else {
+                setFeedback("Yanlış oldu, silmek için harfe tıkla. 🔄", "red");
+                // Don't auto-reset, let user click to remove specific letters
+            }
+        }
+    }
+
+    // --- GLOBAL NEXT HANDLER ---
+    function nextStep() {
+        if (activeMode === 'quiz') {
+            qIndex++;
+            renderQuizQuestion();
+        } else if (activeMode === 'scramble') {
+            qIndex++;
+            renderScramble();
+        }
+    }
+
+</script>
+
+</body>
+</html>
